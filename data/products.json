@@ -1,0 +1,37 @@
+{
+  "lastUpdated": "2025-09-16T00:00:00.000Z",
+  "items": [
+    {
+      "id": "demo-001",
+      "title": "MOS 行動電源 10000mAh（快充）",
+      "price": 890,
+      "rating": 4.8,
+      "category": "行動電源",
+      "brand": "MOS",
+      "tags": "快充, 輕薄, 出遊",
+      "image": "https://images.unsplash.com/photo-1555618568-9e0e24bd09ea?q=80&w=1200&auto=format&fit=crop",
+      "url": "https://example.com/powerbank",
+      "affiliate_url": "https://example.com/aff/powerbank",
+      "note": "支援 PD/QC",
+      "added_at": "2025-09-16T00:00:00.000Z",
+      "updated_at": "2025-09-16T00:00:00.000Z",
+      "active": true
+    },
+    {
+      "id": "demo-002",
+      "title": "Anker 65W 雙孔快充頭",
+      "price": 1090,
+      "rating": 4.7,
+      "category": "充電器",
+      "brand": "Anker",
+      "tags": "65W, 雙孔",
+      "image": "https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?q=80&w=1200&auto=format&fit=crop",
+      "url": "https://example.com/charger",
+      "affiliate_url": "https://example.com/aff/charger",
+      "note": "",
+      "added_at": "2025-09-16T00:00:00.000Z",
+      "updated_at": "2025-09-16T00:00:00.000Z",
+      "active": true
+    }
+  ]
+}

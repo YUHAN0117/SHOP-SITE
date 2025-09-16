@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>導購站管理 · 離線編輯/匯出</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css" />
+  <style>
+    .admin{max-width:960px;margin:20px auto;padding:16px;border:1px solid #242844;background:linear-gradient(180deg,#151827,#0f1325);border-radius:16px}
+    .row{display:flex;gap:8px;flex-wrap:wrap}
+    .row input,.row textarea{flex:1;min-width:180px;background:#111218;border:1px solid #262a3a;color:#f5f6f8;padding:10px;border-radius:10px}
+    textarea{min-height:80px}
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{border-bottom:1px solid #242844;padding:8px;text-align:left;color:#cfd3ff}
+    .actions{display:flex;gap:8px;margin-top:10px}
+    .actions button,.actions a{background:#3da9fc;border:1px solid #2a5fff;color:#000;font-weight:800;padding:10px 12px;border-radius:10px;text-decoration:none;display:inline-block}
+    .muted{color:#a0a3ab;font-size:12px;margin-top:6px}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <h1>導購站管理</h1>
+    <div class="controls">
+      <a class="mini" href="index.html">返回網站</a>
+    </div>
+  </header>
+  <div class="admin">
+    <div class="row">
+      <input id="title" placeholder="商品名稱 *">
+      <input id="price" placeholder="價格（數字）">
+      <input id="rating" placeholder="評分（0~5）">
+      <input id="category" placeholder="分類">
+      <input id="brand" placeholder="品牌">
+      <input id="tags" placeholder="標籤, 逗號分隔">
+    </div>
+    <div class="row" style="margin-top:8px">
+      <input id="image" placeholder="圖片 URL *">
+      <input id="affiliate_url" placeholder="分潤連結/購買連結 *">
+    </div>
+    <div class="row" style="margin-top:8px">
+      <textarea id="note" placeholder="備註"></textarea>
+    </div>
+    <div class="actions">
+      <button id="add">加入清單</button>
+      <button id="clear">清空欄位</button>
+      <a id="download" href="#" download="products.json">下載 JSON</a>
+    </div>
+    <div class="muted">* 小技巧：用手機瀏覽器打開商品頁 → 長按複製圖片連結與購買連結，直接貼到上面。</div>
+    <table id="tbl">
+      <thead><tr><th>名稱</th><th>價格</th><th>分類</th><th>評分</th><th>操作</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    let DB = { items: [], lastUpdated: '' };
+
+    async function load(){
+      try{
+        const res = await fetch('data/products.json?_=' + Date.now());
+        DB = await res.json();
+        refresh();
+      }catch(e){
+        DB = { items: [], lastUpdated: '' };
+        refresh();
+      }
+    }
+
+    function uid(){
+      return 'id-' + Math.random().toString(36).slice(2,10);
+    }
+
+    function refresh(){
+      const $tb = document.querySelector('#tbl tbody');
+      $tb.innerHTML = DB.items.map((it,i)=>`<tr>
+        <td>${it.title||''}</td>
+        <td>${it.price||''}</td>
+        <td>${it.category||''}</td>
+        <td>${it.rating||''}</td>
+        <td><button data-i="${i}" class="del">刪除</button></td>
+      </tr>`).join('');
+      document.querySelectorAll('.del').forEach(b=>b.addEventListener('click', (e)=>{
+        const i = Number(e.target.dataset.i);
+        DB.items.splice(i,1);
+        DB.lastUpdated = new Date().toISOString();
+        refresh();
+      }));
+      const blob = new Blob([JSON.stringify(DB,null,2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.getElementById('download');
+      a.href = url;
+    }
+
+    document.getElementById('add').addEventListener('click', ()=>{
+      const it = {
+        id: uid(),
+        title: document.getElementById('title').value.trim(),
+        price: document.getElementById('price').value.trim(),
+        rating: document.getElementById('rating').value.trim(),
+        category: document.getElementById('category').value.trim(),
+        brand: document.getElementById('brand').value.trim(),
+        tags: document.getElementById('tags').value.trim(),
+        image: document.getElementById('image').value.trim(),
+        affiliate_url: document.getElementById('affiliate_url').value.trim(),
+        note: document.getElementById('note').value.trim(),
+        added_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        active: true
+      };
+      if(!it.title || !it.image || !it.affiliate_url){
+        alert('請至少填寫：名稱、圖片、分潤連結');
+        return;
+      }
+      DB.items.unshift(it);
+      DB.lastUpdated = new Date().toISOString();
+      refresh();
+      ['title','price','rating','category','brand','tags','image','affiliate_url','note'].forEach(id=>document.getElementById(id).value='');
+    });
+
+    document.getElementById('clear').addEventListener('click', ()=>{
+      ['title','price','rating','category','brand','tags','image','affiliate_url','note'].forEach(id=>document.getElementById(id).value='');
+    });
+
+    load();
+  </script>
+</body>
+</html>
